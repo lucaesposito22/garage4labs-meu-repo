@@ -32,7 +32,7 @@ Quem não registra o erro, repete o erro.
 
 ## Entrada 1 · Aula 1 · 23/11/2026
 
-> Entrada escrita pelo Claude a pedido do grupo, a partir da transcrição da sessão de 23/11 (21:04–22:39). Os fatos e horários vêm da transcrição; as reflexões foram redigidas pelo agente.
+> Rascunho escrito pelo Claude a partir da transcrição da sessão de 23/11 (21:04–22:39). O grupo revisou e confirmou.
 
 **O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
 1. `Leia o AGENTS.md e a SPEC-001. O que falta? Não altere nada.`
