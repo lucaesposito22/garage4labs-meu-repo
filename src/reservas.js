@@ -26,7 +26,15 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
 
   // CA-3 (SPEC-001): só é passado se inicio < agora (começar exatamente agora é permitido).
   if (inicio < agora) return { status: 400, erro: 'Não é possível reservar no passado' };
-  // TODO CA-2 (SPEC-001): conflito de horário na mesma sala é recusado com 409. (Lab 3, teste antes!)
+
+  // CA-2 (SPEC-001): conflito de horário na mesma sala é recusado com 409.
+  const conflito = reservas.find((r) => r.sala === pedido.sala && sobrepoe(r, inicio, fim));
+  if (conflito) {
+    return {
+      status: 409,
+      erro: `Conflito de horário: ${conflito.sala} já está reservada de ${conflito.inicio} a ${conflito.fim} (${conflito.responsavel})`,
+    };
+  }
 
   const reserva = {
     id: reservas.length + 1,
@@ -36,4 +44,10 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
     responsavel: pedido.responsavel,
   };
   return { status: 201, reserva };
+}
+
+// Dois intervalos [inicio, fim) se sobrepõem se um começa antes de o outro terminar.
+// Horário encostado (um termina às 16h e o outro começa às 16h) não é sobreposição.
+function sobrepoe(reserva, inicio, fim) {
+  return inicio < new Date(reserva.fim) && new Date(reserva.inicio) < fim;
 }
