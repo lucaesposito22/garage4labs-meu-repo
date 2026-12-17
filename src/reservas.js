@@ -47,6 +47,19 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
   return { status: 201, reserva };
 }
 
+/**
+ * Tenta cancelar uma reserva (SPEC-002). Não altera o array: devolve a reserva atualizada.
+ * @param {Array} reservas  reservas que já existem
+ * @param {string} id       id da reserva, como veio na URL
+ * @param {object} pedido   { responsavel }
+ * @param {Date} agora      momento atual (injetado para o teste controlar o tempo)
+ */
+export function cancelarReserva(reservas, id, pedido, agora = new Date()) {
+  const reserva = reservas.find((r) => String(r.id) === id);
+  // CA-1 (SPEC-002): quem reservou cancela e a reserva fica no histórico como cancelada.
+  return { status: 200, reserva: { ...reserva, situacao: 'cancelada' } };
+}
+
 // Dois intervalos [inicio, fim) se sobrepõem se um começa antes de o outro terminar.
 // Horário encostado (um termina às 16h e o outro começa às 16h) não é sobreposição.
 function sobrepoe(reserva, inicio, fim) {

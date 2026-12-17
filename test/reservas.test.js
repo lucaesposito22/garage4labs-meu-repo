@@ -1,7 +1,7 @@
 // Testes das regras de reserva. Cada teste cita o critério de aceite (CA) da SPEC que ele prova.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { criarReserva } from '../src/reservas.js';
+import { criarReserva, cancelarReserva } from '../src/reservas.js';
 
 const AGORA = new Date('2026-12-01T08:00:00-03:00');
 const pedido = (extra = {}) => ({
@@ -99,5 +99,20 @@ describe('SPEC-002 · cancelar reserva', () => {
     // Então
     assert.equal(r.status, 201);
     assert.equal(r.reserva.situacao, 'ativa');
+  });
+
+  // Reserva 1: lab-1, 01/12 das 14h às 16h, de prof.ana, criada às 08:00.
+  const comReserva1 = () => [criarReserva([], pedido(), AGORA).reserva];
+
+  test('CA-1: dono cancela reserva ativa e recebe 200 com situacao "cancelada"', () => {
+    // Dado: a reserva 1 ativa
+    const reservas = comReserva1();
+    // Quando: prof.ana cancela
+    const r = cancelarReserva(reservas, '1', { responsavel: 'prof.ana' }, AGORA);
+    // Então
+    assert.equal(r.status, 200);
+    assert.equal(r.reserva.id, 1);
+    assert.equal(r.reserva.situacao, 'cancelada');
+    assert.equal(reservas[0].situacao, 'ativa', 'a função é pura: não altera o array recebido');
   });
 });
