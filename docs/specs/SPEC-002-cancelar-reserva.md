@@ -1,6 +1,6 @@
 # SPEC-002 · Cancelar reserva
 
-- **Situação:** em revisão
+- **Situação:** aprovada pelo grupo em 17/12/2026 (Lab 4)
 - **Dono:** coordenação do curso
 
 ## Problema
