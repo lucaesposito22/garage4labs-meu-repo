@@ -135,6 +135,35 @@ describe('SPEC-002 · cancelar reserva', () => {
     }
   });
 
+  // Reserva 1 já cancelada por prof.ana.
+  const comReserva1Cancelada = () => [cancelarReserva(comReserva1(), '1', { responsavel: 'prof.ana' }, AGORA).reserva];
+  const AS_15H = new Date('2026-12-01T15:00:00-03:00');
+
+  test('CA-4: outra pessoa não cancela (403) e a reserva continua ativa', () => {
+    const reservas = comReserva1();
+    const r = cancelarReserva(reservas, '1', { responsavel: 'prof.bruno' }, AGORA);
+    assert.equal(r.status, 403);
+    assert.match(r.erro, /Só quem fez a reserva/);
+    assert.doesNotMatch(r.erro, /prof\.ana/, 'a mensagem não cita o dono (decisão do grupo)');
+    assert.equal(reservas[0].situacao, 'ativa');
+  });
+
+  test('CA-5: nome com maiúsculas e espaços nas pontas cancela (200)', () => {
+    const r = cancelarReserva(comReserva1(), '1', { responsavel: ' Prof.Ana ' }, AGORA);
+    assert.equal(r.status, 200);
+    assert.equal(r.reserva.situacao, 'cancelada');
+  });
+
+  test('CA-10a: reserva cancelada + outra pessoa → 403 (e não 409)', () => {
+    const r = cancelarReserva(comReserva1Cancelada(), '1', { responsavel: 'prof.bruno' }, AGORA);
+    assert.equal(r.status, 403);
+  });
+
+  test('CA-10c: reserva ativa, agora 15:00, outra pessoa → 403 (e não 400)', () => {
+    const r = cancelarReserva(comReserva1(), '1', { responsavel: 'prof.bruno' }, AS_15H);
+    assert.equal(r.status, 403);
+  });
+
   test('CA-10d: outra pessoa cancelando o id 99 recebe 404 (e não 403)', () => {
     const r = cancelarReserva(comReserva1(), '99', { responsavel: 'prof.bruno' }, AGORA);
     assert.equal(r.status, 404);

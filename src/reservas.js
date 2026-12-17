@@ -66,9 +66,17 @@ export function cancelarReserva(reservas, id, pedido, agora = new Date()) {
   const reserva = reservas.find((r) => String(r.id) === id);
   if (!reserva) return { status: 404, erro: `Reserva não encontrada: ${id}; confira o id em GET /reservas` };
 
+  // CA-4 e CA-5: só quem reservou cancela; o nome ignora maiúsculas e espaços nas pontas.
+  // A mensagem não cita o dono, para expor o mínimo de dado pessoal (decisão do grupo).
+  if (normalizar(quem) !== normalizar(reserva.responsavel)) {
+    return { status: 403, erro: 'Só quem fez a reserva pode cancelá-la: confira o nome em responsavel' };
+  }
+
   // CA-1 (SPEC-002): quem reservou cancela e a reserva fica no histórico como cancelada.
   return { status: 200, reserva: { ...reserva, situacao: 'cancelada' } };
 }
+
+const normalizar = (nome) => String(nome).trim().toLowerCase();
 
 // Dois intervalos [inicio, fim) se sobrepõem se um começa antes de o outro terminar.
 // Horário encostado (um termina às 16h e o outro começa às 16h) não é sobreposição.

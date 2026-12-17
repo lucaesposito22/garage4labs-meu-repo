@@ -98,6 +98,19 @@ test('SPEC-002 CA-2: reserva cancelada continua em GET /reservas com situacao "c
   }
 });
 
+test('SPEC-002 CA-4: outra pessoa recebe 403 e GET /reservas mostra a reserva ainda ativa', async () => {
+  const s = await servidorProprio();
+  try {
+    await s.enviar('/reservas', RESERVA_1);
+    const resp = await s.enviar('/reservas/1/cancelar', { responsavel: 'prof.bruno' });
+    assert.equal(resp.status, 403);
+    assert.ok((await resp.json()).erro);
+    assert.equal((await s.listar())[0].situacao, 'ativa');
+  } finally {
+    await s.fechar();
+  }
+});
+
 test('SPEC-002 CA-8: POST /reservas/abc/cancelar chega à regra e devolve 404 de reserva', async () => {
   const s = await servidorProprio();
   try {
