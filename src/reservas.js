@@ -49,5 +49,5 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
 // Dois intervalos [inicio, fim) se sobrepõem se um começa antes de o outro terminar.
 // Horário encostado (um termina às 16h e o outro começa às 16h) não é sobreposição.
 function sobrepoe(reserva, inicio, fim) {
-  return inicio < new Date(reserva.fim) && new Date(reserva.inicio) < fim;
+  return inicio <= new Date(reserva.fim) && new Date(reserva.inicio) < fim;
 }
