@@ -55,7 +55,17 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
  * @param {Date} agora      momento atual (injetado para o teste controlar o tempo)
  */
 export function cancelarReserva(reservas, id, pedido, agora = new Date()) {
+  // Ordem dos erros (SPEC-002): 400 pedido inválido → 404 → 403 → 409 → 400 já começou.
+  // CA-9: pedido inválido vem antes de tudo.
+  const quem = pedido?.responsavel;
+  if (typeof quem !== 'string' || !quem.trim()) {
+    return { status: 400, erro: 'Falta o responsavel: envie {"responsavel": "seu.nome"} no corpo' };
+  }
+
+  // CA-8: o id é comparado como texto, então abc, 0 e 99 não acham nada.
   const reserva = reservas.find((r) => String(r.id) === id);
+  if (!reserva) return { status: 404, erro: `Reserva não encontrada: ${id}; confira o id em GET /reservas` };
+
   // CA-1 (SPEC-002): quem reservou cancela e a reserva fica no histórico como cancelada.
   return { status: 200, reserva: { ...reserva, situacao: 'cancelada' } };
 }

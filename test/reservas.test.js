@@ -115,4 +115,28 @@ describe('SPEC-002 · cancelar reserva', () => {
     assert.equal(r.reserva.situacao, 'cancelada');
     assert.equal(reservas[0].situacao, 'ativa', 'a função é pura: não altera o array recebido');
   });
+
+  test('CA-9: corpo sem responsavel, vazio, só espaços ou 123 devolve 400 (também no id 99)', () => {
+    const invalidos = [{}, { responsavel: '' }, { responsavel: '   ' }, { responsavel: 123 }, undefined];
+    for (const corpo of invalidos) {
+      for (const id of ['1', '99']) {
+        const r = cancelarReserva(comReserva1(), id, corpo, AGORA);
+        assert.equal(r.status, 400, `corpo ${JSON.stringify(corpo)} no id ${id}`);
+        assert.match(r.erro, /responsavel/);
+      }
+    }
+  });
+
+  test('CA-8: id 99, abc ou 0 devolve 404', () => {
+    for (const id of ['99', 'abc', '0']) {
+      const r = cancelarReserva(comReserva1(), id, { responsavel: 'prof.ana' }, AGORA);
+      assert.equal(r.status, 404, `id ${id}`);
+      assert.match(r.erro, /não encontrada/);
+    }
+  });
+
+  test('CA-10d: outra pessoa cancelando o id 99 recebe 404 (e não 403)', () => {
+    const r = cancelarReserva(comReserva1(), '99', { responsavel: 'prof.bruno' }, AGORA);
+    assert.equal(r.status, 404);
+  });
 });

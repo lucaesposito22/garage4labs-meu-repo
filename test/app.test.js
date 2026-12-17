@@ -98,6 +98,17 @@ test('SPEC-002 CA-2: reserva cancelada continua em GET /reservas com situacao "c
   }
 });
 
+test('SPEC-002 CA-8: POST /reservas/abc/cancelar chega à regra e devolve 404 de reserva', async () => {
+  const s = await servidorProprio();
+  try {
+    const resp = await s.enviar('/reservas/abc/cancelar', { responsavel: 'prof.ana' });
+    assert.equal(resp.status, 404);
+    assert.match((await resp.json()).erro, /Reserva não encontrada/);
+  } finally {
+    await s.fechar();
+  }
+});
+
 test('SPEC-002 CA-9: corpo que não é JSON devolve 400, também no id 99', async () => {
   const s = await servidorProprio();
   try {
