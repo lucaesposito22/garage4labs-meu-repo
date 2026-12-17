@@ -2,6 +2,7 @@
 
 - **Situação:** aprovada · CA-1 pronto · CA-3 no Lab 1 · CA-2 no Lab 3
 - **Dono:** coordenação do curso
+- **Alterada pela SPEC-002:** toda reserva criada passa a trazer `situacao: "ativa"` (CA-11 da SPEC-002).
 
 ## Problema
 Professores reservam salas por e-mail com a secretaria. Toda semana há duas turmas marcadas
