@@ -27,8 +27,14 @@ Especificações em `docs/specs/`. **Nenhum código sem SPEC; nenhum critério s
 4. Implemente o mínimo para passar. Rode `npm test` inteiro.
 5. Mostre o diff e explique as decisões em português.
 
+## Convenções do grupo
+- **Mensagem de erro diz o que aconteceu e o que fazer.** Ex.: `Não é possível reservar no passado: agora são 08:00, escolha um início a partir desse horário`.
+  Se a SPEC define o texto, use o da SPEC.
+
 ## Nunca faça
 - Alterar ou apagar um teste para ele passar. Se o teste parece errado, pare e pergunte.
+- Implementar na mesma resposta em que mostrou o teste falhando. Mostre o vermelho e espere o "ok" do grupo
+  antes de escrever o código. (Nasceu do Lab 1: o agente foi do teste ao código e ao revisor sem parar.)
 - Instalar dependência sem pedir.
 - Gravar segredo, senha ou chave em arquivo. Use variável de ambiente.
 - Mexer em `.github/` ou `.claude/settings.json` sem pedir.
