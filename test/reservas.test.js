@@ -1,5 +1,5 @@
 // Testes das regras de reserva. Cada teste cita o critério de aceite (CA) da SPEC que ele prova.
-import { test } from 'node:test';
+import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { criarReserva } from '../src/reservas.js';
 
@@ -90,4 +90,14 @@ test('CA-2: horário encostado (16h às 18h) não é conflito', () => {
 test('CA-2: outra sala no mesmo horário não é conflito', () => {
   const r = criarReserva(existente14a16(), pedido({ sala: 'lab-2', responsavel: 'prof.bruno' }), AGORA);
   assert.equal(r.status, 201);
+});
+
+describe('SPEC-002 · cancelar reserva', () => {
+  test('CA-11: reserva criada nasce com situacao "ativa"', () => {
+    // Dado: lab-1 livre. Quando: reservo das 14h às 16h
+    const r = criarReserva([], pedido(), AGORA);
+    // Então
+    assert.equal(r.status, 201);
+    assert.equal(r.reserva.situacao, 'ativa');
+  });
 });

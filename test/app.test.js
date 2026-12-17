@@ -37,3 +37,36 @@ test('JSON inválido devolve 400', async () => {
   const resp = await fetch(`${base}/reservas`, { method: 'POST', body: '{isso não é json' });
   assert.equal(resp.status, 400);
 });
+
+// SPEC-002: cada teste sobe o próprio servidor, com relógio que o teste pode avançar,
+// para os ids não dependerem da ordem dos testes.
+async function servidorProprio(agoraInicial = '2026-12-01T08:00:00-03:00') {
+  let agora = new Date(agoraInicial);
+  const srv = createServer(criarApp({ agora: () => agora }));
+  await new Promise((ok) => srv.listen(0, ok));
+  const url = `http://localhost:${srv.address().port}`;
+  const enviar = (caminho, corpo) => fetch(`${url}${caminho}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
+  });
+  return {
+    enviar,
+    listar: async () => (await fetch(`${url}/reservas`)).json(),
+    avancarPara: (iso) => { agora = new Date(iso); },
+    fechar: () => new Promise((ok) => srv.close(ok)),
+  };
+}
+
+const RESERVA_1 = { sala: 'lab-1', inicio: '2026-12-01T14:00:00-03:00', fim: '2026-12-01T16:00:00-03:00', responsavel: 'prof.ana' };
+
+test('SPEC-002 CA-11: POST /reservas devolve situacao "ativa"', async () => {
+  const s = await servidorProprio();
+  try {
+    const resp = await s.enviar('/reservas', RESERVA_1);
+    assert.equal(resp.status, 201);
+    assert.equal((await resp.json()).situacao, 'ativa');
+  } finally {
+    await s.fechar();
+  }
+});

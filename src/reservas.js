@@ -42,6 +42,7 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
     inicio: inicio.toISOString(),
     fim: fim.toISOString(),
     responsavel: pedido.responsavel,
+    situacao: 'ativa', // CA-11 (SPEC-002)
   };
   return { status: 201, reserva };
 }
