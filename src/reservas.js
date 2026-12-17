@@ -72,6 +72,11 @@ export function cancelarReserva(reservas, id, pedido, agora = new Date()) {
     return { status: 403, erro: 'Só quem fez a reserva pode cancelá-la: confira o nome em responsavel' };
   }
 
+  // CA-6: cancelar de novo é conflito com o estado atual.
+  if (reserva.situacao === 'cancelada') {
+    return { status: 409, erro: `A reserva ${reserva.id} já está cancelada: não há nada a cancelar` };
+  }
+
   // CA-1 (SPEC-002): quem reservou cancela e a reserva fica no histórico como cancelada.
   return { status: 200, reserva: { ...reserva, situacao: 'cancelada' } };
 }

@@ -168,4 +168,17 @@ describe('SPEC-002 · cancelar reserva', () => {
     const r = cancelarReserva(comReserva1(), '99', { responsavel: 'prof.bruno' }, AGORA);
     assert.equal(r.status, 404);
   });
+
+  test('CA-6: cancelar de novo devolve 409 citando "cancelada" e ela continua cancelada', () => {
+    const reservas = comReserva1Cancelada();
+    const r = cancelarReserva(reservas, '1', { responsavel: 'prof.ana' }, AGORA);
+    assert.equal(r.status, 409);
+    assert.match(r.erro, /cancelada/);
+    assert.equal(reservas[0].situacao, 'cancelada');
+  });
+
+  test('CA-10b: reserva cancelada, agora 15:00, o dono → 409 (e não 400)', () => {
+    const r = cancelarReserva(comReserva1Cancelada(), '1', { responsavel: 'prof.ana' }, AS_15H);
+    assert.equal(r.status, 409);
+  });
 });

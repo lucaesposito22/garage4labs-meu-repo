@@ -111,6 +111,20 @@ test('SPEC-002 CA-4: outra pessoa recebe 403 e GET /reservas mostra a reserva ai
   }
 });
 
+test('SPEC-002 CA-6: cancelar de novo devolve 409 e GET /reservas mostra a reserva ainda cancelada', async () => {
+  const s = await servidorProprio();
+  try {
+    await s.enviar('/reservas', RESERVA_1);
+    await s.enviar('/reservas/1/cancelar', { responsavel: 'prof.ana' });
+    const resp = await s.enviar('/reservas/1/cancelar', { responsavel: 'prof.ana' });
+    assert.equal(resp.status, 409);
+    assert.match((await resp.json()).erro, /cancelada/);
+    assert.equal((await s.listar())[0].situacao, 'cancelada');
+  } finally {
+    await s.fechar();
+  }
+});
+
 test('SPEC-002 CA-8: POST /reservas/abc/cancelar chega à regra e devolve 404 de reserva', async () => {
   const s = await servidorProprio();
   try {
