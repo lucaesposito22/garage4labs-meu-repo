@@ -177,6 +177,27 @@ describe('SPEC-002 · cancelar reserva', () => {
     assert.equal(reservas[0].situacao, 'cancelada');
   });
 
+  for (const [caso, hora] of [
+    ['CA-7a: começa exatamente agora (14:00, borda)', '2026-12-01T14:00:00-03:00'],
+    ['CA-7b: em andamento (15:00)', '2026-12-01T15:00:00-03:00'],
+    ['CA-7c: já terminou (16:30)', '2026-12-01T16:30:00-03:00'],
+  ]) {
+    test(`${caso}: o dono não cancela (400) e a reserva continua ativa`, () => {
+      // Dado: a reserva 1 criada às 08:00. Quando: o relógio avança e prof.ana cancela
+      const reservas = comReserva1();
+      const r = cancelarReserva(reservas, '1', { responsavel: 'prof.ana' }, new Date(hora));
+      // Então
+      assert.equal(r.status, 400);
+      assert.match(r.erro, /já começou/);
+      assert.equal(reservas[0].situacao, 'ativa');
+    });
+  }
+
+  test('CA-7: um minuto antes do início ainda cancela (200)', () => {
+    const r = cancelarReserva(comReserva1(), '1', { responsavel: 'prof.ana' }, new Date('2026-12-01T13:59:00-03:00'));
+    assert.equal(r.status, 200);
+  });
+
   test('CA-10b: reserva cancelada, agora 15:00, o dono → 409 (e não 400)', () => {
     const r = cancelarReserva(comReserva1Cancelada(), '1', { responsavel: 'prof.ana' }, AS_15H);
     assert.equal(r.status, 409);

@@ -125,6 +125,20 @@ test('SPEC-002 CA-6: cancelar de novo devolve 409 e GET /reservas mostra a reser
   }
 });
 
+test('SPEC-002 CA-7b: às 15:00 a reserva em andamento não é cancelada (400) e continua ativa', async () => {
+  const s = await servidorProprio();
+  try {
+    await s.enviar('/reservas', RESERVA_1);
+    s.avancarPara('2026-12-01T15:00:00-03:00');
+    const resp = await s.enviar('/reservas/1/cancelar', { responsavel: 'prof.ana' });
+    assert.equal(resp.status, 400);
+    assert.match((await resp.json()).erro, /já começou/);
+    assert.equal((await s.listar())[0].situacao, 'ativa');
+  } finally {
+    await s.fechar();
+  }
+});
+
 test('SPEC-002 CA-8: POST /reservas/abc/cancelar chega à regra e devolve 404 de reserva', async () => {
   const s = await servidorProprio();
   try {

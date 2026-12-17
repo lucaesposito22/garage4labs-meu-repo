@@ -77,6 +77,14 @@ export function cancelarReserva(reservas, id, pedido, agora = new Date()) {
     return { status: 409, erro: `A reserva ${reserva.id} já está cancelada: não há nada a cancelar` };
   }
 
+  // CA-7: reserva que já começou (inicio <= agora) não é cancelada; começar exatamente agora já conta.
+  if (new Date(reserva.inicio) <= agora) {
+    return {
+      status: 400,
+      erro: `A reserva ${reserva.id} já começou (${reserva.inicio}) e não pode ser cancelada: só dá para cancelar antes do início`,
+    };
+  }
+
   // CA-1 (SPEC-002): quem reservou cancela e a reserva fica no histórico como cancelada.
   return { status: 200, reserva: { ...reserva, situacao: 'cancelada' } };
 }
