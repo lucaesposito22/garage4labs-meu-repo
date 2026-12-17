@@ -70,3 +70,40 @@ test('SPEC-002 CA-11: POST /reservas devolve situacao "ativa"', async () => {
     await s.fechar();
   }
 });
+
+test('SPEC-002 CA-1: POST /reservas/1/cancelar pelo dono devolve 200 com situacao "cancelada"', async () => {
+  const s = await servidorProprio();
+  try {
+    await s.enviar('/reservas', RESERVA_1);
+    const resp = await s.enviar('/reservas/1/cancelar', { responsavel: 'prof.ana' });
+    assert.equal(resp.status, 200);
+    const corpo = await resp.json();
+    assert.equal(corpo.id, 1);
+    assert.equal(corpo.situacao, 'cancelada');
+  } finally {
+    await s.fechar();
+  }
+});
+
+test('SPEC-002 CA-2: reserva cancelada continua em GET /reservas com situacao "cancelada"', async () => {
+  const s = await servidorProprio();
+  try {
+    await s.enviar('/reservas', RESERVA_1);
+    await s.enviar('/reservas/1/cancelar', { responsavel: 'prof.ana' });
+    const lista = await s.listar();
+    assert.equal(lista.length, 1);
+    assert.equal(lista[0].situacao, 'cancelada');
+  } finally {
+    await s.fechar();
+  }
+});
+
+test('SPEC-002 CA-9: corpo que não é JSON devolve 400, também no id 99', async () => {
+  const s = await servidorProprio();
+  try {
+    const resp = await s.enviar('/reservas/99/cancelar', '{isso não é json');
+    assert.equal(resp.status, 400);
+  } finally {
+    await s.fechar();
+  }
+});

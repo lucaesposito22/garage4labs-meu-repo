@@ -1,7 +1,9 @@
 // Camada HTTP: só traduz requisição em chamada de função e resultado em resposta.
 // A regra de negócio mora em reservas.js.
 import { SALAS } from './salas.js';
-import { criarReserva } from './reservas.js';
+import { criarReserva, cancelarReserva } from './reservas.js';
+
+const ROTA_CANCELAR = /^\/reservas\/([^/]+)\/cancelar$/;
 
 export function criarApp({ agora = () => new Date() } = {}) {
   const reservas = [];
@@ -15,6 +17,17 @@ export function criarApp({ agora = () => new Date() } = {}) {
         const pedido = await lerJson(req);
         const resultado = criarReserva(reservas, pedido, agora());
         if (resultado.reserva) reservas.push(resultado.reserva);
+        return responder(res, resultado.status, resultado.reserva ?? { erro: resultado.erro });
+      }
+      const cancelar = req.method === 'POST' && url.pathname.match(ROTA_CANCELAR);
+      if (cancelar) {
+        // SPEC-002: a regra mora em cancelarReserva; aqui só se troca a reserva no array.
+        const pedido = await lerJson(req);
+        const resultado = cancelarReserva(reservas, decodeURIComponent(cancelar[1]), pedido, agora());
+        if (resultado.status === 200) {
+          const i = reservas.findIndex((r) => r.id === resultado.reserva.id);
+          reservas[i] = resultado.reserva;
+        }
         return responder(res, resultado.status, resultado.reserva ?? { erro: resultado.erro });
       }
       return responder(res, 404, { erro: 'Rota não encontrada' });
