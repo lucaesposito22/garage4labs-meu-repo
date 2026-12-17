@@ -198,6 +198,37 @@ describe('SPEC-002 · cancelar reserva', () => {
     assert.equal(r.status, 200);
   });
 
+  test('CA-3a: mesmo horário de reserva cancelada é aceito (201)', () => {
+    const r = criarReserva(comReserva1Cancelada(), pedido({ responsavel: 'prof.bruno' }), AGORA);
+    assert.equal(r.status, 201);
+    assert.equal(r.reserva.situacao, 'ativa');
+  });
+
+  test('CA-3b: horário sobreposto a reserva cancelada (15h às 17h) é aceito (201)', () => {
+    const r = criarReserva(comReserva1Cancelada(), pedido({
+      inicio: '2026-12-01T15:00:00-03:00',
+      fim: '2026-12-01T17:00:00-03:00',
+      responsavel: 'prof.bruno',
+    }), AGORA);
+    assert.equal(r.status, 201);
+  });
+
+  test('CA-3c: conflito cita a reserva ativa (prof.bruno), não a cancelada (prof.ana)', () => {
+    // Dado: a reserva 1 cancelada (prof.ana) e a reserva 2 ativa de prof.bruno, ambas no lab-1 das 14h às 16h
+    const [cancelada] = comReserva1Cancelada();
+    const reservas = [cancelada, { ...cancelada, id: 2, responsavel: 'prof.bruno', situacao: 'ativa' }];
+    // Quando: prof.carla pede o lab-1 das 15h às 17h
+    const r = criarReserva(reservas, pedido({
+      inicio: '2026-12-01T15:00:00-03:00',
+      fim: '2026-12-01T17:00:00-03:00',
+      responsavel: 'prof.carla',
+    }), AGORA);
+    // Então
+    assert.equal(r.status, 409);
+    assert.match(r.erro, /prof\.bruno/);
+    assert.doesNotMatch(r.erro, /prof\.ana/);
+  });
+
   test('CA-10b: reserva cancelada, agora 15:00, o dono → 409 (e não 400)', () => {
     const r = cancelarReserva(comReserva1Cancelada(), '1', { responsavel: 'prof.ana' }, AS_15H);
     assert.equal(r.status, 409);

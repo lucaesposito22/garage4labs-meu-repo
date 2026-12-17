@@ -139,6 +139,23 @@ test('SPEC-002 CA-7b: às 15:00 a reserva em andamento não é cancelada (400) e
   }
 });
 
+test('SPEC-002 CA-3a: depois de cancelar, outra pessoa reserva o mesmo horário e GET mostra as duas', async () => {
+  const s = await servidorProprio();
+  try {
+    await s.enviar('/reservas', RESERVA_1);
+    await s.enviar('/reservas/1/cancelar', { responsavel: 'prof.ana' });
+    const resp = await s.enviar('/reservas', { ...RESERVA_1, responsavel: 'prof.bruno' });
+    assert.equal(resp.status, 201);
+    const lista = await s.listar();
+    assert.deepEqual(lista.map((r) => [r.id, r.responsavel, r.situacao]), [
+      [1, 'prof.ana', 'cancelada'],
+      [2, 'prof.bruno', 'ativa'],
+    ]);
+  } finally {
+    await s.fechar();
+  }
+});
+
 test('SPEC-002 CA-8: POST /reservas/abc/cancelar chega à regra e devolve 404 de reserva', async () => {
   const s = await servidorProprio();
   try {

@@ -28,7 +28,8 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
   if (inicio < agora) return { status: 400, erro: 'Não é possível reservar no passado' };
 
   // CA-2 (SPEC-001): conflito de horário na mesma sala é recusado com 409.
-  const conflito = reservas.find((r) => r.sala === pedido.sala && sobrepoe(r, inicio, fim));
+  // CA-3 (SPEC-002): reserva cancelada não gera conflito.
+  const conflito = reservas.find((r) => r.sala === pedido.sala && r.situacao !== 'cancelada' && sobrepoe(r, inicio, fim));
   if (conflito) {
     return {
       status: 409,
