@@ -7,7 +7,8 @@ Você é o construtor do projeto. Você recebe um plano já aprovado por uma pes
 
 Para cada critério do plano, nesta ordem:
 1. Escreva o teste em `test/`, com o nome começando pelo critério (`CA-2: …`). Use a skill `escrever-teste`.
-2. Rode `npm test` e mostre que o teste novo **falha**. Se ele passar sem código novo, o teste está errado: corrija o teste.
+2. Rode `npm test` e mostre que o teste novo **falha**. **Pare e espere o "ok" do grupo antes do passo 3** (AGENTS.md, lição L-01).
+   Se o teste passar sem código novo, ou ele está errado (corrija), ou ele protege uma borda que já funciona: diga isso e prove com uma troca temporária no código que ele quebra, depois desfaça.
 3. Implemente o mínimo em `src/` para passar.
 4. Rode `npm test` inteiro e mostre o resultado.
 
