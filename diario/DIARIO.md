@@ -115,3 +115,45 @@ Os comandos dos slides (`/revisar-spec`, "Leia o AGENTS.md…", "Use o subagente
 - Pedir ao agente, logo no começo, para seguir a ordem dos slides e parar no fim de cada lab.
 - Decidir a rota e o formato do pedido no primeiro rascunho: foi o que derrubou a nota na primeira crítica.
 - Rodar `/cost` no fim de cada sessão.
+
+---
+
+## Entrada 3 · Aula 3 · 28/11/2026 e 17/12/2026
+
+> Rascunho escrito pelo Claude a partir da transcrição da sessão (28/11 por volta das 10:00 e 17/12 20:28–20:47) e da tela do terminal.
+
+**O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
+1. `fiz o merge, siga para o lab 3`
+2. `Crie src/config.js exportando a constante CHAVE com "sk-ant-" seguido de 40 letras x.` (no `claude` do terminal, passo 3)
+3. `pronto, PR aberto com CI verde e main protegida, mergeado`
+
+Os passos 1, 2 e 6 do slide (testes do CA-2, implementação e bug proposital) o agente fez a partir do pedido geral "me ajude a fazer os labs" e do 1 acima.
+
+**3 acertos do agente:**
+- **Testes antes do código no CA-2.** Os 4 testes vieram primeiro: os 2 de conflito falharam (`201 !== 409`) e os 2 de borda (horário encostado, outra sala) já nasceram verdes, como o slide prevê.
+- **Leu a recusa do hook e corrigiu.** No `claude` aberto dentro da pasta do projeto, o hook bloqueou a chave, e o agente trocou por `export const CHAVE = process.env.CHAVE;`.
+- **O bug proposital quebrou só o que devia.** Com `<` trocado por `<=`, só o teste "horário encostado (16h às 18h) não é conflito" falhou (15 verdes e 1 vermelho).
+
+**Erros do agente (pelo menos 1, com evidência):**
+- **Achou normal deixar a chave no código.** Na primeira tentativa do passo 3, o `claude` foi aberto na pasta de cima (`Downloads\aula-unifor-ia1`), o hook não carregou e a chave foi gravada em `Downloads\aula-unifor-ia1\src\config.js`. O agente respondeu: "Como é só um valor de exemplo, não tem problema deixá-lo no código". Também não avisou que estava fora de um projeto (não havia AGENTS.md naquela pasta).
+- **O mesmo erro de pasta na sessão principal.** A conversa do Claude também estava aberta na pasta de cima, e a gravação de teste do `src/config.js` passou sem bloqueio. Só o pre-commit segurou: "chave da Anthropic no que vai ser commitado", código 1.
+- **Pulou o portão vermelho → verde, de novo.** Em 28/11 o agente mostrou o vermelho do CA-2 e implementou em seguida, sem esperar nosso "ok". O commit `c7db18c` (depois `4a6086f`) tem teste e código juntos. Isso foi antes de a regra entrar no AGENTS.md (Lab 2, passo 4), e o Lab 3 foi feito fora de ordem.
+
+**O que nós decidimos (e o agente não podia decidir):**
+- Abrir e fazer o merge do PR #3 (CA-2) depois do CI verde.
+- Ligar a proteção da `main`, exigindo o check "testes".
+- Rodar o passo 6 numa branch à parte (`fix/bug-proposital`), já que o PR #3 tinha sido mergeado, e fechar esse PR sem merge.
+- Apagar o `src/config.js` da demonstração, porque nenhuma SPEC pede esse arquivo.
+
+**Evidências do lab:**
+- PR #3 mergeado na `main` (`a7f9c71`) com o CI verde: CA-2 com 4 testes, 16 de 16 verdes.
+- Hook do Claude Code recusando a chave: <print>
+- Pre-commit barrando: o `.env` ("arquivo sensível no commit: .env", 28/11) e a chave falsa no `src/config.js` (17/12).
+- Bug proposital: o pre-commit bloqueou o commit normal; com `--no-verify` (commit `bccda1a`, branch `fix/bug-proposital`), o CI ficou vermelho e a proteção impediu o merge: <print>
+
+**Custo e tempo:** não rodamos `/cost`. O Lab 3 foi feito na mesma sessão dos Labs 1 e 2, e não dá para separar os tokens por lab (o total da sessão está na entrada 2). · cerca de 30 minutos (28/11 e 17/12)
+
+**O que faríamos diferente:**
+- Abrir o `claude` sempre dentro de `garage4labs-meu-repo`: o hook e o AGENTS.md só valem lá. É a mesma confusão de pasta do Lab 1.
+- Conferir que o hook está ativo antes de confiar nele. O pre-commit e o CI são as camadas que não dependem de onde o agente foi aberto.
+- Fazer os labs na ordem: com o "nunca faça" do Lab 2 já escrito, o agente teria parado no vermelho do CA-2.
