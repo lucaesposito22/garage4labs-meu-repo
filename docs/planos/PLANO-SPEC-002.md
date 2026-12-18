@@ -1,6 +1,6 @@
 # Plano · SPEC-002 · Cancelar reserva
 
-- **Situação:** proposto pelo subagente `planejador` (Lab 2, passo 6) · aguardando aprovação do grupo (Lab 4, passo 2)
+- **Situação:** proposto pelo subagente `planejador` (Lab 2, passo 6) · aprovado pelo grupo em 17/12/2026 (Lab 4, passo 2), com o 403 sem citar o dono
 - **SPEC:** `docs/specs/SPEC-002-cancelar-reserva.md`
 
 ## Perguntas
