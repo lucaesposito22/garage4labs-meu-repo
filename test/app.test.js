@@ -79,6 +79,8 @@ test('SPEC-002 CA-1: POST /reservas/1/cancelar pelo dono devolve 200 com situaca
     assert.equal(resp.status, 200);
     const corpo = await resp.json();
     assert.equal(corpo.id, 1);
+    assert.equal(corpo.sala, 'lab-1');
+    assert.equal(corpo.responsavel, 'prof.ana');
     assert.equal(corpo.situacao, 'cancelada');
   } finally {
     await s.fechar();
@@ -172,6 +174,7 @@ test('SPEC-002 CA-9: corpo que não é JSON devolve 400, também no id 99', asyn
   try {
     const resp = await s.enviar('/reservas/99/cancelar', '{isso não é json');
     assert.equal(resp.status, 400);
+    assert.ok((await resp.json()).erro);
   } finally {
     await s.fechar();
   }

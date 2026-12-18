@@ -1,4 +1,5 @@
-# Fluxo de exemplo da mini-fábrica (Lab 4). Copie para docs/fluxo.yaml e adapte ao grupo.
+# Fluxo da mini-fábrica do grupo (Lab 4), adaptado de docs/fluxo-exemplo.yaml.
+# Mudança do grupo: portão humano na construção (o "ok" depois de cada teste vermelho, regra do AGENTS.md).
 # Inspirado no ciclo agêntico (ADLC) da Factory 2.0: cada etapa tem quem faz, o que entrega e o portão de saída.
 fluxo: mini-fabrica
 versao: 1.0.0

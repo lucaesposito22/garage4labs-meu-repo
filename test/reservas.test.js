@@ -127,6 +127,16 @@ describe('SPEC-002 · cancelar reserva', () => {
     }
   });
 
+  test('CA-9: pedido inválido vem antes do 409 (já cancelada) e do 400 (já começou)', () => {
+    const cancelada = [cancelarReserva(comReserva1(), '1', { responsavel: 'prof.ana' }, AGORA).reserva];
+    const r1 = cancelarReserva(cancelada, '1', { responsavel: '' }, AGORA);
+    assert.equal(r1.status, 400);
+    assert.match(r1.erro, /responsavel/);
+    const r2 = cancelarReserva(comReserva1(), '1', {}, new Date('2026-12-01T15:00:00-03:00'));
+    assert.equal(r2.status, 400);
+    assert.match(r2.erro, /responsavel/, 'é o 400 de pedido inválido, não o de "já começou"');
+  });
+
   test('CA-8: id 99, abc ou 0 devolve 404', () => {
     for (const id of ['99', 'abc', '0']) {
       const r = cancelarReserva(comReserva1(), id, { responsavel: 'prof.ana' }, AGORA);
