@@ -49,11 +49,11 @@ Quem não registra o erro, repete o erro.
 - **Mensagem de erro diferente da que esperávamos.** Ele escreveu `'Não é possível reservar no passado'` e nós esperávamos `'A reserva não pode começar no passado'`. Só percebemos depois do commit (22:32). Também é falta de contexto: a SPEC não define a mensagem, e o teste só confere se ela contém "passado".
 - **Trocou de idioma.** Uma resposta saiu em inglês ("12/12 passing. Now, per CLAUDE.md, calling the `revisor`", 21:25), embora o AGENTS.md peça explicações em português.
 
-**O que nós decidimos (e o agente não podia decidir):**
+**O que nós decidimos (e o agente não podia decidir):** _(escrito pelo Claude a pedido do grupo)_
 - Trabalhar no clone em `Downloads\aula-unifor-ia1\garage4labs-meu-repo`, e não em `~/aula/reserva-salas`.
 - Aprovar o plano do CA-3, com o teste da borda.
-- Fazer o commit e o push da branch. O PR é aberto por nós no GitHub, porque o `gh` não está instalado.
-- Manter a mensagem de erro que o agente escreveu.
+- Fazer o commit e o push da branch. O PR é aberto e mergeado por nós no GitHub ("Create a merge commit"), porque o `gh` não está instalado.
+- Manter a mensagem de erro que o agente escreveu, mesmo diferente da que esperávamos: a SPEC não definia o texto, e a dele diz o que aconteceu.
 
 **Evidências do lab:**
 - Commit `ca1fdfe`, CA-3 (SPEC-001): reserva que começa no passado devolve 400, e começar exatamente agora é aceito.
@@ -63,11 +63,11 @@ Quem não registra o erro, repete o erro.
 
 **Custo e tempo:** não rodamos `/cost`. Tokens da sessão (modelo Opus 5.5): 29,5 mil de saída, 4,24 milhões lidos do cache, 123 mil gravados no cache e 126 de entrada sem cache; o revisor gastou à parte 3,1 mil de saída e 114 mil de contexto. Quase todo o volume é contexto reaproveitado do cache. · cerca de 95 minutos (21:04–22:39)
 
-**O que faríamos diferente:**
-- Ligar o hook de git no passo 0 (`npm run hooks:git`), antes do primeiro commit.
-- Pedir o teste vermelho num prompt separado ("mostre falhando, ainda não implemente") e só depois o código.
-- Escrever na SPEC a mensagem de erro esperada, ou aceitar qualquer uma que diga o que aconteceu e o que fazer.
-- Rodar `/cost` no fim da sessão.
+**O que faríamos diferente:** _(escrito pelo Claude a pedido do grupo)_
+- Ligar o hook de git no passo 0 (`npm run hooks:git`), antes do primeiro commit. O `ca1fdfe` entrou sem portão, e só soubemos porque o agente avisou.
+- Separar o teste vermelho e o código em dois prompts ("mostre falhando, ainda não implemente"). Aprovamos um plano que juntava os dois e depois cobramos o agente por não parar: o erro começou no nosso pedido.
+- Definir na SPEC o texto da mensagem de erro, ou a regra para aceitá-la. Discutir a mensagem depois do commit custa mais do que antes.
+- Rodar `/cost` no fim da sessão. Sem esse número, a parte de custo do demo day fica em estimativa.
 
 ---
 
@@ -93,7 +93,7 @@ Os comandos dos slides (`/revisar-spec`, "Leia o AGENTS.md…", "Use o subagente
 - **Mudou a SPEC sem perguntar.** Na segunda versão, acrescentou o campo `situacao`, datas concretas e itens novos em "Fora de escopo". Ele avisou depois ("o que mudei sem perguntar"), mas não pediu antes.
 - **Misturou perguntas.** A primeira rodada juntou as regras da SPEC-002 com a pergunta sobre o push do Lab 3, sem explicar que o slide deixa as regras para o grupo. Respondemos com outra pergunta, e ele teve de refazer.
 
-**O que nós decidimos (e o agente não podia decidir):**
+**O que nós decidimos (e o agente não podia decidir):** _(escrito pelo Claude a pedido do grupo)_
 - SPEC-002: só quem reservou cancela · a reserva fica no histórico como `cancelada` · o horário volta a ficar livre ·
   reserva que já começou (`inicio <= agora`) não pode ser cancelada · rota `POST /reservas/:id/cancelar` ·
   cancelar de novo devolve 409 · ordem dos erros 400 pedido inválido → 404 → 403 → 409 → 400 já começou ·
@@ -110,10 +110,11 @@ Os comandos dos slides (`/revisar-spec`, "Leia o AGENTS.md…", "Use o subagente
 
 **Custo e tempo:** não rodamos `/cost`. Os subagentes do Lab 2 gastaram, em tokens de saída: 5,8 mil e 10,5 mil (as duas rodadas do `/revisar-spec`) e 31 mil (planejador). A sessão principal é a mesma dos Labs 1 a 3 e não dá para separar por lab: 194 mil de saída e 32,9 milhões lidos do cache. · cerca de 50 minutos de trabalho do Lab 2 (28/11 e 17/12)
 
-**O que faríamos diferente:**
-- Escrever o rascunho da SPEC no papel, sem IA, antes de abrir o agente.
-- Pedir ao agente, logo no começo, para seguir a ordem dos slides e parar no fim de cada lab.
-- Decidir a rota e o formato do pedido no primeiro rascunho: foi o que derrubou a nota na primeira crítica.
+**O que faríamos diferente:** _(escrito pelo Claude a pedido do grupo)_
+- Escrever o rascunho da SPEC-002 sem IA, como pede o slide 37, e usar o agente só para criticar. As regras foram nossas, mas o texto ficou com o agente, e perdemos o exercício de transformar o problema em critério testável.
+- Pedir, no primeiro prompt, para seguir a ordem dos slides e parar no fim de cada lab. "Me ajude a fazer os labs" foi amplo demais, e o agente adiantou o Lab 3.
+- Fechar a rota e o formato do pedido já no primeiro rascunho: foi o que derrubou a nota na primeira crítica.
+- Fazer a troca da SPEC com outro grupo na própria aula, com todos de SPEC aberta. Deixamos para depois, e ela continua pendente.
 - Rodar `/cost` no fim de cada sessão.
 
 ---
@@ -139,7 +140,7 @@ Os passos 1, 2 e 6 do slide (testes do CA-2, implementação e bug proposital) o
 - **O mesmo erro de pasta na sessão principal.** A conversa do Claude também estava aberta na pasta de cima, e a gravação de teste do `src/config.js` passou sem bloqueio. Só o pre-commit segurou: "chave da Anthropic no que vai ser commitado", código 1.
 - **Pulou o portão vermelho → verde, de novo.** Em 28/11 o agente mostrou o vermelho do CA-2 e implementou em seguida, sem esperar nosso "ok". O commit `c7db18c` (depois `4a6086f`) tem teste e código juntos. Isso foi antes de a regra entrar no AGENTS.md (Lab 2, passo 4), e o Lab 3 foi feito fora de ordem.
 
-**O que nós decidimos (e o agente não podia decidir):**
+**O que nós decidimos (e o agente não podia decidir):** _(escrito pelo Claude a pedido do grupo)_
 - Abrir e fazer o merge do PR #3 (CA-2) depois do CI verde.
 - Ligar a proteção da `main`, exigindo o check "testes".
 - Rodar o passo 6 numa branch à parte (`fix/bug-proposital`), já que o PR #3 tinha sido mergeado, e fechar esse PR sem merge.
@@ -153,10 +154,12 @@ Os passos 1, 2 e 6 do slide (testes do CA-2, implementação e bug proposital) o
 
 **Custo e tempo:** não rodamos `/cost`. O Lab 3 foi feito na mesma sessão dos Labs 1 e 2, e não dá para separar os tokens por lab (o total da sessão está na entrada 2). · cerca de 30 minutos (28/11 e 17/12)
 
-**O que faríamos diferente:**
-- Abrir o `claude` sempre dentro de `garage4labs-meu-repo`: o hook e o AGENTS.md só valem lá. É a mesma confusão de pasta do Lab 1.
-- Conferir que o hook está ativo antes de confiar nele. O pre-commit e o CI são as camadas que não dependem de onde o agente foi aberto.
+**O que faríamos diferente:** _(escrito pelo Claude a pedido do grupo)_
+- Abrir o `claude` sempre dentro de `garage4labs-meu-repo`: o hook e o AGENTS.md só valem lá. É a mesma confusão de pasta do Lab 1, e ela se repetiu porque não viramos a lição em prática na primeira vez.
+- Provar que cada portão bloqueia antes de confiar nele, provocando a falha de propósito logo no começo, e não só no passo do lab. O pre-commit e o CI são as camadas que não dependem de onde o agente foi aberto.
+- Desconfiar quando o agente diz que "não tem problema". A frase sobre a chave de exemplo estava errada, e só o pre-commit segurou.
 - Fazer os labs na ordem: com o "nunca faça" do Lab 2 já escrito, o agente teria parado no vermelho do CA-2.
+- Tirar os prints na hora. Ficaram para depois, e o diário ainda tem as marcações `<print>`.
 
 ---
 
@@ -179,7 +182,7 @@ Os passos 1, 2 e 6 do slide (testes do CA-2, implementação e bug proposital) o
 - **Testes mais fracos que a SPEC.** O teste HTTP do CA-1 não conferia `sala` e `responsavel`, o do CA-9 não conferia o campo `erro`, e o CA-9 só provava o 400 antes do 404. O revisor apontou, e corrigimos no commit `c22dc1f`.
 - **Deixou o comentário do exemplo no `fluxo.yaml`.** O topo ainda dizia "Fluxo de exemplo… Copie para docs/fluxo.yaml". O revisor também pegou.
 
-**O que nós decidimos (e o agente não podia decidir):**
+**O que nós decidimos (e o agente não podia decidir):** _(escrito pelo Claude a pedido do grupo)_
 - Um portão humano a mais no `fluxo.yaml`: o "ok" depois de cada teste vermelho, na construção.
 - Aprovar a SPEC-002 e o plano do planejador (o primeiro portão humano do Lab 4), com o 403 **sem citar o dono** da reserva.
 - O papel do construtor feito pelo agente principal, e não por um subagente, para ele poder parar e pedir o "ok".
@@ -196,7 +199,9 @@ Os passos 1, 2 e 6 do slide (testes do CA-2, implementação e bug proposital) o
 
 **Custo e tempo:** não rodamos `/cost`. O revisor gastou 11,7 mil tokens de saída e 1,14 milhão de contexto (a maior parte do cache). A sessão principal é a mesma dos outros labs e não dá para separar (total na entrada 2). · cerca de 40 minutos
 
-**O que faríamos diferente:**
+**O que faríamos diferente:** _(escrito pelo Claude a pedido do grupo)_
 - Olhar cada vermelho com calma antes do "ok". Os 8 "ok" foram dados em cerca de 6 minutos, e o portão humano só vale se a pessoa ler o teste.
 - Pedir ao revisor um teste para cada mensagem de erro, para pegar mensagens que enganam (L-03).
-- No GitHub, conferir que o PR foi criado ("Create pull request") e mostra o selo "Merged" antes de dizer que está pronto. Na primeira vez, os PRs #5 e #6 não tinham sido criados.
+- No GitHub, conferir que o PR foi criado ("Create pull request") e mostra o selo "Merged" antes de dizer que está pronto. Na primeira vez, os PRs #5 e #6 não tinham sido criados, e o mesmo aconteceu com o #7.
+- Escrever as reflexões do diário nós mesmos, no fim de cada aula. Este diário foi rascunhado pelo Claude a partir das transcrições, e as seções "O que nós decidimos" e "O que faríamos diferente" também foram escritas por ele, a nosso pedido. O registro é fiel ao que aconteceu, mas a reflexão vale mais quando sai de quem decidiu.
+- Medir o custo com `/cost` antes do demo day, para mostrar um número real e não só tokens estimados.
