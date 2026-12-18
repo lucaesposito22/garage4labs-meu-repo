@@ -157,3 +157,46 @@ Os passos 1, 2 e 6 do slide (testes do CA-2, implementação e bug proposital) o
 - Abrir o `claude` sempre dentro de `garage4labs-meu-repo`: o hook e o AGENTS.md só valem lá. É a mesma confusão de pasta do Lab 1.
 - Conferir que o hook está ativo antes de confiar nele. O pre-commit e o CI são as camadas que não dependem de onde o agente foi aberto.
 - Fazer os labs na ordem: com o "nunca faça" do Lab 2 já escrito, o agente teria parado no vermelho do CA-2.
+
+---
+
+## Entrada 4 · Aula 4 · 17/12/2026
+
+> Rascunho escrito pelo Claude a partir da transcrição da sessão (17/12, 20:48–21:26).
+
+**O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
+1. `Sim, Lab 4`
+2. `Ok, implementar` (oito vezes: um "ok" depois de cada teste vermelho da SPEC-002)
+3. `Sim, aplicar` (a lição L-01 vira regra no `construtor.md`)
+
+**3 acertos do agente:**
+- **Parou em todos os vermelhos.** Nos 8 passos do plano, mostrou o teste falhando e só escreveu código depois do nosso "ok". É a regra que nasceu do erro do Lab 1, funcionando.
+- **O teste CA-3c pegou um bug de verdade.** Com uma reserva cancelada e outra ativa no mesmo horário, o 409 citava a cancelada: `'Conflito de horário: … (prof.ana)'`. Sem o teste, isso passaria.
+- **Provou que um teste que nasceu verde protege.** O CA-5 (nome com maiúsculas e espaços) passava antes do código. Depois do 403, o agente trocou a comparação por uma exata, viu só o CA-5 quebrar e desfez a troca.
+
+**Erros do agente (pelo menos 1, com evidência):**
+- **Uma mensagem de erro que engana.** Na rota nova, o agente usou `decodeURIComponent` no id. Com `/reservas/%E0/cancelar`, isso lança `URIError`, e o `catch` genérico responde "JSON inválido no corpo da requisição". Quem achou foi o revisor (contexto separado), não o construtor → virou a lição `docs/licoes/L-03-catch-generico-engana.md`.
+- **Testes mais fracos que a SPEC.** O teste HTTP do CA-1 não conferia `sala` e `responsavel`, o do CA-9 não conferia o campo `erro`, e o CA-9 só provava o 400 antes do 404. O revisor apontou, e corrigimos no commit `c22dc1f`.
+- **Deixou o comentário do exemplo no `fluxo.yaml`.** O topo ainda dizia "Fluxo de exemplo… Copie para docs/fluxo.yaml". O revisor também pegou.
+
+**O que nós decidimos (e o agente não podia decidir):**
+- Um portão humano a mais no `fluxo.yaml`: o "ok" depois de cada teste vermelho, na construção.
+- Aprovar a SPEC-002 e o plano do planejador (o primeiro portão humano do Lab 4), com o 403 **sem citar o dono** da reserva.
+- O papel do construtor feito pelo agente principal, e não por um subagente, para ele poder parar e pedir o "ok".
+- Aplicar as sugestões 2, 3, 4 e 6 do revisor. A 1 (id malformado) ficou fora por estar em "Fora de escopo", e a 5 porque o texto da mensagem foi aprovado no plano.
+- A L-01 vira regra no `construtor.md`.
+- Merge dos PRs #5 (diário 3) e #6 (SPEC-002), e fechar o PR #4 (bug proposital) sem merge.
+
+**Evidências do lab:**
+- `docs/fluxo.yaml` com os portões humanos marcados: commit `f63973d`.
+- PR #6 (`feat/spec-002-cancelar`) mergeado na `main` (`deb0fc8`), com o CI verde: 44 testes, eram 16 antes do Lab 4.
+- 8 commits da construção, um por passo do plano, cada um citando o vermelho que veio antes: de `ddb8eab` a `a4dfc5d`.
+- Revisor (subagente, contexto separado): **APROVADO**, com a tabela critério × teste dos 11 critérios e 6 sugestões opcionais.
+- Lições `L-01`, `L-02` e `L-03` em `docs/licoes/`. A L-01 virou regra no `construtor.md` (commit `e57672a`).
+
+**Custo e tempo:** não rodamos `/cost`. O revisor gastou 11,7 mil tokens de saída e 1,14 milhão de contexto (a maior parte do cache). A sessão principal é a mesma dos outros labs e não dá para separar (total na entrada 2). · cerca de 40 minutos
+
+**O que faríamos diferente:**
+- Olhar cada vermelho com calma antes do "ok". Os 8 "ok" foram dados em cerca de 6 minutos, e o portão humano só vale se a pessoa ler o teste.
+- Pedir ao revisor um teste para cada mensagem de erro, para pegar mensagens que enganam (L-03).
+- No GitHub, conferir que o PR foi criado ("Create pull request") e mostra o selo "Merged" antes de dizer que está pronto. Na primeira vez, os PRs #5 e #6 não tinham sido criados.
